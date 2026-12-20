@@ -34,4 +34,11 @@ header_set_roundtrips("hi\r\n\r\nevil", "hi evil", "blank line, CRLF");
 header_set_roundtrips("hi\n \nevil", "hi evil", "whitespace-only line");
 header_set_roundtrips("hi\n there", "hi there", "a proper fold is kept");
 
+# A value that ends in a line break, and whose lines need indenting, gets
+# exactly one line break at its end.
+header_set_roundtrips("hi\nthere\n", "hi there", "unindented line, trailing LF");
+header_set_roundtrips("hi\r\nthere\r\n", "hi there", "unindented line, trailing CRLF");
+header_set_roundtrips("hi\r\n\r\nthere\r\n", "hi there", "blank line, trailing CRLF");
+header_set_roundtrips(("x" x 90) . "\nthere\n", ("x" x 90) . " there", "long line, trailing LF");
+
 done_testing;

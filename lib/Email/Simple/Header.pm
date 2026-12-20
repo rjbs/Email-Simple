@@ -428,16 +428,16 @@ sub _fold {
     Carp::carp("removed bare CR or blank line from header: $line");
   }
 
-  # We will not folder headers if...
-  # * the header has vertical whitespace
-  # * all vertical whitespace is followed by horizontal whitespace or END
+  # We will not fold a value that already has line breaks.  Instead, we indent
+  # any line that doesn't start with whitespace, and end the value with
+  # exactly one line break.
   if ($line =~ /\n/) {
     if ($line =~ s/\n([^\s\t])/\n$indent$1/g) {
       Carp::carp("bad space in header: newline followed by non-space: $line");
-    } else {
-      $line .= $self->crlf unless $line =~ /\n$/;
-      return $line;
     }
+
+    $line .= $self->crlf unless $line =~ /\n$/;
+    return $line;
   }
 
   return $line . $self->crlf unless $arg->{at} and $arg->{at} > 0;
