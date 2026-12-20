@@ -403,6 +403,17 @@ sub _fold {
 
   my $indent = $arg->{indent} || $self->_default_fold_indent;
 
+  # Replace bare CRs with spaces and remove blank lines, including lines of
+  # only whitespace.  Left in the output, a bare CR would be read as a line
+  # ending, so the rest of the value would start a new field, and a blank
+  # line would end the header, so the rest would become the body.
+  # (CVE-2026-120599)
+  my $bare_cr = $line =~ s/\x0d(?!\x0a)/ /g;
+  my $blank   = $line =~ s/(?:\x0d?\x0a[ \t]*)+(?=\x0d?\x0a)//g;
+  if ($bare_cr or $blank) {
+    Carp::carp("removed bare CR or blank line from header: $line");
+  }
+
   # We will not folder headers if...
   # * the header has vertical whitespace
   # * all vertical whitespace is followed by horizontal whitespace or END
