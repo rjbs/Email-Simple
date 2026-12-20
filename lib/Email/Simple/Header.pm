@@ -7,6 +7,8 @@ use Carp ();
 
 our @CARP_NOT = qw(Email::Simple);
 
+our $MAX_FIELDS = 1000;
+
 require Email::Simple;
 
 =head1 SYNOPSIS
@@ -31,6 +33,13 @@ string.  If a reference is passed in, don't expect that it won't be altered.
 Valid arguments are:
 
   crlf - the header's newline; defaults to CRLF
+
+If the header has more than C<$Email::Simple::Header::MAX_FIELDS> fields, this
+method will throw an exception.  This limit defaults to 1000, many times more
+than legitimate mail is likely to have.  Each field costs much more memory
+than the text it came from, and the headers of a MIME part are part of the
+message body, which a mail server will not limit as it does the top-level
+header.  Set the limit to zero to remove it.
 
 =cut
 
@@ -79,6 +88,11 @@ sub _header_to_list {
       $headers[-1][0] .= $headers[-1][0] =~ /\S/ ? " $trimmed" : $trimmed;
       $headers[-1][1] .= "$mycrlf$_";
     } else {
+      # Each element of @headers is a field name or a value, so a header block
+      # of N fields gives 2N elements.  (CVE-2026-120600)
+      Carp::croak("header has more than $MAX_FIELDS fields")
+        if $MAX_FIELDS && @headers >= 2 * $MAX_FIELDS;
+
       push @headers, $1, [ $2, $_ ];
     }
   }
