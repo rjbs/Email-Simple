@@ -112,11 +112,23 @@ sub _split_head_from_body {
   # For body/header division, see RFC 2822, section 2.1
   #
   # Honestly, are we *ever* going to have LFCR messages?? -- rjbs, 2015-10-11
-  my $re = qr{\x0a\x0d\x0a\x0d|\x0d\x0a\x0d\x0a|\x0d\x0d|\x0a\x0a};
+  #
+  # We find the first of these with index rather than a regex.  A successful
+  # match keeps a copy-on-write snapshot of the text, so when new removes the
+  # header from the front of the text, the whole body would be copied.  For a
+  # large MIME part, parsed once at each level of nesting, that adds up.
+  # (CVE-2026-120610)  No two of these can start at the same place, so the
+  # first one found is the one a regex would have found.
+  my ($pos, $sep);
+  for my $try ("\x0a\x0d\x0a\x0d", "\x0d\x0a\x0d\x0a", "\x0d\x0d", "\x0a\x0a") {
+    my $at = index $$text_ref, $try;
+    next if $at < 0;
+    ($pos, $sep) = ($at, $try) if ! defined $pos || $at < $pos;
+  }
 
-  if ($$text_ref =~ /($re)/gsm) {
-    my $crlf = substr $1, 0, length($1)/2;
-    return (pos($$text_ref), $crlf);
+  if (defined $pos) {
+    my $crlf = substr $sep, 0, length($sep)/2;
+    return ($pos + length $sep, $crlf);
   } else {
 
     # The body is, of course, optional.
