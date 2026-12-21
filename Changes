@@ -1,6 +1,8 @@
 Revision history for Perl extension Email::Simple
 
 {{$NEXT}}
+
+2.219     2026-12-20 19:51:11-05:00 America/New_York
         - This release fixes a number of security problems reported by the
           CPAN Security Group, with thanks to Robert Rothenberg.
         - CVE-2026-120599: header_set and header_raw_set no longer emit a
