@@ -454,9 +454,12 @@ sub __fold_objless {
   my ($self, $line, $limit, $indent, $crlf) = @_;
 
   # We know it will not contain any new lines at present
+  #
+  # Fold only at a space: the line break and the indent replace it, and
+  # unfolding turns them back into a space.
   my $folded = "";
   while (length $line) {
-    if ($line =~ s/^(.{0,$limit})(\s|\z)//) {
+    if ($line =~ s/^(.{0,$limit})( |\z)//) {
       $folded .= $1 . $crlf;
       $folded .= $indent if length $line;
     } else {
