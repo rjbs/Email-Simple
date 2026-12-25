@@ -1,6 +1,8 @@
 Revision history for Perl extension Email::Simple
 
 {{$NEXT}}
+        - Default to LF for messages without newlines, regardless of caller
+          regex captures.
 
 2.219     2026-12-20 19:51:11-05:00 America/New_York
         - This release fixes a number of security problems reported by the
