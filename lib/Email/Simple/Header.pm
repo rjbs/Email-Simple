@@ -84,8 +84,12 @@ sub _header_to_list {
       # the previous header.
       next if !@headers;  # Well, that sucks.  We're continuing nothing?
 
+      # The unfolded value is empty or starts with a non-space, so testing its
+      # length is the same as testing it for /\S/.  A match would take a
+      # copy-on-write snapshot of the value, so the append below would copy
+      # it, making a field folded over many lines cost quadratic time.
       (my $trimmed = $_) =~ s/^\s+//;
-      $headers[-1][0] .= $headers[-1][0] =~ /\S/ ? " $trimmed" : $trimmed;
+      $headers[-1][0] .= length $headers[-1][0] ? " $trimmed" : $trimmed;
       $headers[-1][1] .= "$mycrlf$_";
     } else {
       # Each element of @headers is a field name or a value, so a header block
