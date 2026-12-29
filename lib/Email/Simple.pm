@@ -133,8 +133,8 @@ sub _split_head_from_body {
 
     # The body is, of course, optional.
     my $re = $self->__crlf_re;
-    $$text_ref =~ /($re)/gsm;
-    return (undef, ($1 || "\n"));
+    my $crlf = $$text_ref =~ /($re)/gsm ? $1 : "\n";
+    return (undef, $crlf);
   }
 }
 
