@@ -130,6 +130,22 @@ sub _split_head_from_body {
     my $crlf = substr $sep, 0, length($sep)/2;
     return ($pos + length $sep, $crlf);
   } else {
+    # 2026-12-31 Joy Ziteng https://github.com/rjbs/Email-Simple
+    # Issue #31: a message that begins with a line break — no headers at all —
+    # lost its body. None of the separators above can match, because there is
+    # no blank line to find, so the whole message was treated as a header
+    # section and the body came back empty. Per RFC 5322 section 3.6 the
+    # header section may be empty, and its terminator is that first line
+    # break, so the body begins immediately after it.
+    #
+    # Only a *leading* break is special-cased. A message like "Subject: x\nBODY"
+    # has no blank line either, but its first line does not end the header
+    # section, and issue #30 is about exactly that case — it is left alone here.
+    for my $crlf ("\x0d\x0a", "\x0d", "\x0a") {
+      if (index($$text_ref, $crlf) == 0) {
+        return (length $crlf, $crlf);
+      }
+    }
 
     # The body is, of course, optional.
     my $re = $self->__crlf_re;
